@@ -23,8 +23,9 @@ class AppServiceProvider extends ServiceProvider
                 'gSettings' => $gSettings,
                 'appName'   => $gSettings['app_name'] ?? 'Buku Tamu Digital',
                 'appOrg'    => $gSettings['app_org'] ?? 'SMKN 2 Jakarta',
-                'appLogo'   => isset($gSettings['app_logo']) ? asset('storage/'.$gSettings['app_logo']) : null,
-                'appFav'    => isset($gSettings['app_favicon']) ? asset('storage/'.$gSettings['app_favicon']) : null,
+                'appLogo'        => isset($gSettings['app_logo']) ? asset('storage/'.$gSettings['app_logo']) : null,
+                'appFav'         => isset($gSettings['app_favicon']) ? asset('storage/'.$gSettings['app_favicon']) : null,
+                'appEmailDomain' => $gSettings['app_email_domain'] ?? 'smkn2jakarta.sch.id',
             ]);
         });
     }

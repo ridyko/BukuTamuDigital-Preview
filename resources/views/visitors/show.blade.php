@@ -165,9 +165,15 @@
                     <i class="fas fa-sign-out-alt"></i> Checkout Tamu Ini
                 </a>
                 @endif
+                @if(auth()->user()->isStaff())
+                <a href="{{ route('dashboard') }}" class="btn btn-outline" style="width:100%;justify-content:center">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+                </a>
+                @else
                 <a href="{{ route('visitors.index') }}" class="btn btn-outline" style="width:100%;justify-content:center">
                     <i class="fas fa-arrow-left"></i> Kembali ke Daftar
                 </a>
+                @endif
                 @if(auth()->user()->isSuperAdmin())
                 <form action="{{ route('visitors.destroy', $visitor) }}" method="POST">
                     @csrf @method('DELETE')

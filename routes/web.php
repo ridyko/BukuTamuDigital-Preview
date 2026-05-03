@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/install', [InstallController::class, 'index'])->name('install.index');
 Route::post('/install/activate', [InstallController::class, 'activate'])->name('install.activate');
 
+
 /*
 |--------------------------------------------------------------------------
 | Kiosk Routes (Publik — tidak perlu login)
@@ -70,7 +71,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/visitors',         [VisitorController::class, 'index'])->name('visitors.index');
         Route::get('/visitors/active',  [VisitorController::class, 'active'])->name('visitors.active');
         Route::get('/visitors/history', [VisitorController::class, 'history'])->name('visitors.history');
-        Route::get('/visitors/{visitor}', [VisitorController::class, 'show'])->name('visitors.show');
         Route::get('/visitors/{visitor}/checkout',  [VisitorController::class, 'checkoutForm'])->name('visitors.checkout');
         Route::post('/visitors/{visitor}/checkout', [VisitorController::class, 'checkoutProcess'])->name('visitors.checkout.process');
         // Quick checkout tanpa halaman konfirmasi
@@ -107,5 +107,8 @@ Route::middleware('auth')->group(function () {
         // Trigger auto-checkout manual (untuk testing / emergency)
         Route::post('/admin/auto-checkout', [VisitorController::class, 'triggerAutoCheckout'])->name('admin.auto-checkout');
     });
+
+    // Detail Kunjungan (Pindahkan ke bawah agar tidak bertabrakan dengan /visitors/active)
+    Route::get('/visitors/{visitor}', [VisitorController::class, 'show'])->name('visitors.show');
 
 });

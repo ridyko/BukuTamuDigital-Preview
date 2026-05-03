@@ -11,49 +11,65 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        $user = auth()->user();
+        $isStaff = $user->isStaff();
         $today = today();
+
+        // Query dasar Visitor dengan filter role
+        $visitorQuery = Visitor::query();
+        if ($isStaff) {
+            $visitorQuery->where('host_id', $user->id);
+        }
 
         // Statistik hari ini
         $stats = [
-            'total_today'       => Visitor::whereDate('check_in_at', $today)->count(),
-            'active_now'        => Visitor::active()->count(),
-            'checked_out_today' => Visitor::whereDate('check_in_at', $today)->checkedOut()->count(),
-            'auto_checkout'     => Visitor::whereDate('check_in_at', $today)
+            'total_today'       => (clone $visitorQuery)->whereDate('check_in_at', $today)->count(),
+            'active_now'        => (clone $visitorQuery)->active()->count(),
+            'checked_out_today' => (clone $visitorQuery)->whereDate('check_in_at', $today)->checkedOut()->count(),
+            'auto_checkout'     => (clone $visitorQuery)->whereDate('check_in_at', $today)
                                     ->where('checkout_method', 'auto')->count(),
-            'total_this_month'  => Visitor::whereMonth('check_in_at', now()->month)
+            'total_this_month'  => (clone $visitorQuery)->whereMonth('check_in_at', now()->month)
                                     ->whereYear('check_in_at', now()->year)->count(),
         ];
 
         // Tamu aktif saat ini
-        $activeVisitors = Visitor::active()
+        $activeVisitors = (clone $visitorQuery)->active()
             ->with('host')
             ->orderBy('check_in_at', 'desc')
             ->take(10)
             ->get();
 
         // Kunjungan hari ini (terbaru)
-        $recentVisitors = Visitor::whereDate('check_in_at', $today)
+        $recentVisitors = (clone $visitorQuery)->whereDate('check_in_at', $today)
             ->with('host')
             ->orderBy('check_in_at', 'desc')
             ->take(8)
             ->get();
 
-        // Log aktivitas terbaru
-        $recentLogs = ActivityLog::with(['visitor', 'performer'])
-            ->orderBy('created_at', 'desc')
-            ->take(10)
-            ->get();
+        // Log aktivitas terbaru - filter untuk staf agar hanya melihat log tamu mereka
+        $logQuery = ActivityLog::with(['visitor', 'performer']);
+        if ($isStaff) {
+            $logQuery->whereHas('visitor', function($q) use ($user) {
+                $q->where('host_id', $user->id);
+            });
+        }
+        $recentLogs = $logQuery->latest()->take(10)->get();
 
         // Data chart kunjungan 7 hari terakhir
-        $chartData = collect(range(6, 0))->map(function ($daysAgo) {
+        $chartData = collect(range(6, 0))->map(function ($daysAgo) use ($isStaff, $user) {
             $date = now()->subDays($daysAgo);
+            $q = Visitor::whereDate('check_in_at', $date);
+            if ($isStaff) {
+                $q->where('host_id', $user->id);
+            }
             return [
                 'label' => $date->isoFormat('ddd, D MMM'),
-                'count' => Visitor::whereDate('check_in_at', $date)->count(),
+                'count' => $q->count(),
             ];
         });
 
-        // Statistik per tujuan (top 5 host)
+        // Statistik per tujuan (top 5 host) - Staf tidak perlu melihat ini (atau lihat data global?)
+        // Kita biarkan global atau sembunyikan di view
         $topHosts = User::where('role', 'staff')
             ->withCount(['visitsAsHost as visits_count' => function ($q) use ($today) {
                 $q->whereDate('check_in_at', $today);

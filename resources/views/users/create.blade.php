@@ -31,7 +31,7 @@
 
                 <div class="form-group">
                     <label class="form-label">Alamat Email <span class="required">*</span></label>
-                    <input type="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="nama@smkn2jakarta.sch.id">
+                    <input type="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="{{ 'nama@'.$appEmailDomain }}">
                     @error('email')<div class="form-error">{{ $message }}</div>@enderror
                 </div>
 

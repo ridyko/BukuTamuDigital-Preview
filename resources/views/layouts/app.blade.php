@@ -424,13 +424,44 @@
         .empty-state p { color: var(--text-secondary); font-size: 14px; }
 
         /* ── RESPONSIVE ─────────────────────────── */
+        .menu-toggle {
+            display: none;
+            width: 36px; height: 36px; border-radius: 8px;
+            background: var(--bg-mute); border: 1px solid var(--border);
+            align-items: center; justify-content: center;
+            color: var(--text-secondary); cursor: pointer;
+            margin-right: 12px; transition: all .2s;
+        }
+        .menu-toggle:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+        .sidebar-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 90;
+            display: none; opacity: 0; transition: opacity .3s ease;
+        }
+        .sidebar-overlay.open { display: block; opacity: 1; }
+
         @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); }
+            .menu-toggle { display: flex; }
+            .sidebar { transform: translateX(-100%); box-shadow: 20px 0 50px rgba(0,0,0,0.5); }
             .sidebar.open { transform: translateX(0); }
             .main { margin-left: 0; }
             .page-content { padding: 16px; }
             .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .topbar { padding: 0 16px; }
+            .sidebar-close { display: flex; }
         }
+
+        .sidebar-close {
+            display: none;
+            position: absolute; top: 20px; right: 15px;
+            width: 32px; height: 32px; border-radius: 8px;
+            background: var(--bg-mute); border: 1px solid var(--border);
+            align-items: center; justify-content: center;
+            color: var(--text-secondary); cursor: pointer;
+            z-index: 101;
+        }
+        .sidebar-close:hover { background: rgba(255,255,255,0.08); color: var(--rose); }
 
         /* ── ANIMATIONS ─────────────────────────── */
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -445,8 +476,12 @@
 </head>
 <body>
 <div class="layout">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
     <!-- ── SIDEBAR ────────────────────────────── -->
     <aside class="sidebar" id="sidebar">
+        <button class="sidebar-close" onclick="toggleSidebar()">
+            <i class="fas fa-times"></i>
+        </button>
         <div class="sidebar-logo">
             @if($appLogo)
                 <img src="{{ $appLogo }}" style="height: 45px; margin-bottom: 12px; object-fit: contain">
@@ -497,10 +532,12 @@
             </a>
             @endif
 
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->isReceptionist())
             <div class="nav-label">Kiosk</div>
             <a href="{{ url('/kiosk') }}" class="nav-item" target="_blank">
                 <i class="fas fa-tablet-screen-button"></i> Buka Kiosk
             </a>
+            @endif
 
             <div class="nav-label">Akun Saya</div>
             <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
@@ -532,7 +569,12 @@
     <!-- ── MAIN ──────────────────────────────── -->
     <div class="main">
         <header class="topbar">
-            <div class="topbar-title">@yield('page-title', 'Dashboard')</div>
+            <div style="display: flex; align-items: center;">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="topbar-title">@yield('page-title', 'Dashboard')</div>
+            </div>
             <div class="topbar-right">
                 <div class="topbar-time" id="live-clock" style="margin-right: 8px;">--:--</div>
 
@@ -734,6 +776,22 @@ themeToggle.addEventListener('click', () => {
     
     updateThemeIcon();
 });
+
+/* ── Sidebar Mobile Toggle ─────────────────────────── */
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
+    
+    // Prevent body scroll when sidebar is open on mobile
+    if (sidebar.classList.contains('open')) {
+        document.body.style.overflow = 'hidden';
+    } else {
+        document.body.style.overflow = '';
+    }
+}
 </script>
 @stack('scripts')
 </body>

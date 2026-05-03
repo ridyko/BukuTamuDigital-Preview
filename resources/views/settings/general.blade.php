@@ -29,6 +29,15 @@
                     </div>
                 </div>
 
+                <div class="form-row">
+                    <div style="margin-bottom: 20px;">
+                        <label class="form-label" style="display:block; margin-bottom:8px">Domain Email Default (Placeholder)</label>
+                        <input type="text" name="app_email_domain" class="form-control" value="{{ $settings['app_email_domain'] ?? 'smkn2jakarta.sch.id' }}" placeholder="Contoh: sekolah.sch.id">
+                        <small style="color: var(--text-muted); font-size: 11px">Domain ini akan muncul sebagai contoh di form login (nama@domain.com).</small>
+                        @error('app_email_domain') <small class="text-rose">{{ $message }}</small> @enderror
+                    </div>
+                </div>
+
                 <div style="margin-bottom: 20px;">
                     <label class="form-label" style="display:block; margin-bottom:8px">Alamat Lengkap</label>
                     <textarea name="app_address" class="form-control" rows="3" placeholder="Alamat lengkap instansi...">{{ $settings['app_address'] ?? '' }}</textarea>

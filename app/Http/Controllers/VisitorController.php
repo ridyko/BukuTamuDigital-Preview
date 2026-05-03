@@ -42,6 +42,11 @@ class VisitorController extends Controller
             $query->where('host_id', $request->host_id);
         }
 
+        // Filter Role: Staf hanya lihat tamu miliknya
+        if (auth()->user()->isStaff()) {
+            $query->where('host_id', auth()->id());
+        }
+
         $visitors = $query->paginate(15)->withQueryString();
         $hosts    = User::where('role', 'staff')->where('is_active', true)->orderBy('name')->get();
 
@@ -51,6 +56,11 @@ class VisitorController extends Controller
     /** Detail kunjungan */
     public function show(Visitor $visitor)
     {
+        // Security: Staf hanya bisa lihat detail tamu miliknya
+        if (auth()->user()->isStaff() && (int)$visitor->host_id !== (int)auth()->id()) {
+            abort(403, 'Anda tidak memiliki akses ke data tamu ini.');
+        }
+
         $visitor->load(['host', 'checkedOutBy', 'activityLogs.performer']);
         return view('visitors.show', compact('visitor'));
     }
@@ -110,6 +120,11 @@ class VisitorController extends Controller
         if ($request->filled('status'))  $query->where('status', $request->status);
         if ($request->filled('date_from')) $query->whereDate('check_in_at', '>=', $request->date_from);
         if ($request->filled('date_to'))   $query->whereDate('check_in_at', '<=', $request->date_to);
+
+        // Filter Role: Staf hanya lihat riwayat tamu miliknya
+        if (auth()->user()->isStaff()) {
+            $query->where('host_id', auth()->id());
+        }
 
         $visitors = $query->paginate(20)->withQueryString();
         $hosts    = User::where('role', 'staff')->where('is_active', true)->orderBy('name')->get();

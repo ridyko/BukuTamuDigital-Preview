@@ -53,7 +53,7 @@
     <div class="stat-card blue">
         <div class="stat-icon blue"><i class="fas fa-users"></i></div>
         <div class="stat-value">{{ $stats['total_today'] }}</div>
-        <div class="stat-label">Total Kunjungan Hari Ini</div>
+        <div class="stat-label">{{ auth()->user()->isStaff() ? 'Kunjungan Anda Hari Ini' : 'Total Kunjungan Hari Ini' }}</div>
     </div>
     <div class="stat-card green">
         <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
@@ -79,7 +79,7 @@
         <div class="card-header">
             <div style="display:flex;align-items:center;gap:10px">
                 <div class="active-pulse"></div>
-                <span class="card-title">Tamu Aktif Sekarang</span>
+                <span class="card-title">{{ auth()->user()->isStaff() ? 'Tamu Saya (Aktif)' : 'Tamu Aktif Sekarang' }}</span>
                 <span class="badge badge-active" style="font-size:11px">{{ $stats['active_now'] }}</span>
             </div>
             @if(auth()->user()->isSuperAdmin() || auth()->user()->isReceptionist())
@@ -108,8 +108,10 @@
                     @foreach($activeVisitors as $v)
                     <tr>
                         <td>
-                            <div style="font-weight:600;color:var(--text-primary)">{{ $v->name }}</div>
-                            <div style="font-size:11px;color:#4b6074">{{ $v->institution ?: '-' }}</div>
+                            <a href="{{ route('visitors.show', $v) }}" style="text-decoration:none">
+                                <div style="font-weight:600;color:var(--accent)">{{ $v->name }}</div>
+                                <div style="font-size:11px;color:#4b6074">{{ $v->institution ?: '-' }}</div>
+                            </a>
                         </td>
                         <td>{{ $v->host?->name ?? $v->department ?? '-' }}</td>
                         <td style="white-space:nowrap">{{ $v->check_in_at?->format('H:i') }}</td>
@@ -130,7 +132,8 @@
 
     {{-- Grafik + Top Host --}}
     <div style="display:flex;flex-direction:column;gap:20px">
-        {{-- Chart 7 hari --}}
+        {{-- Chart 7 hari (Hanya Admin/Resepsionis) --}}
+        @if(!auth()->user()->isStaff())
         <div class="card">
             <div class="card-header">
                 <span class="card-title">Kunjungan 7 Hari Terakhir</span>
@@ -150,8 +153,10 @@
                 </div>
             </div>
         </div>
+        @endif
 
-        {{-- Top Host --}}
+        {{-- Top Host (Hanya untuk Admin/Resepsionis) --}}
+        @if(!auth()->user()->isStaff())
         <div class="card">
             <div class="card-header">
                 <span class="card-title">Tamu Terbanyak Hari Ini</span>
@@ -175,10 +180,27 @@
                 @endif
             </div>
         </div>
+        @else
+        {{-- Card Info Profil untuk Staf --}}
+        <div class="card" style="background:linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1))">
+            <div class="card-body" style="padding:24px;text-align:center">
+                <div style="width:80px;height:80px;border-radius:50%;background:var(--accent);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px;color:white;box-shadow:var(--shadow)">
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                </div>
+                <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">Halo, {{ auth()->user()->name }}</h3>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">{{ auth()->user()->position }}</p>
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;font-weight:600">Status Akun</div>
+                <div style="margin-top:6px">
+                    <span class="badge badge-active">Aktif</span>
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 
-{{-- ── LOG AKTIVITAS TERBARU ──────────────── --}}
+{{-- ── LOG AKTIVITAS TERBARU (Hanya untuk Admin/Resepsionis) ── --}}
+@if(!auth()->user()->isStaff())
 <div class="card">
     <div class="card-header">
         <span class="card-title"><i class="fas fa-list-check" style="color:#3b82f6;margin-right:6px"></i>Log Aktivitas Terbaru</span>
@@ -207,7 +229,13 @@
                         <span style="font-size:14px">{{ $log->action_icon }}</span>
                         <span style="margin-left:4px;font-size:12.5px;font-weight:500;color:var(--text-primary)">{{ $log->action_label }}</span>
                     </td>
-                    <td>{{ $log->visitor?->name ?? '-' }}</td>
+                    <td>
+                        @if($log->visitor)
+                            <a href="{{ route('visitors.show', $log->visitor) }}" style="color:var(--accent);font-weight:500">{{ $log->visitor->name }}</a>
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td>{{ $log->performer?->name ?? '⚙️ Sistem' }}</td>
                     <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px" title="{{ $log->note }}">
                         {{ $log->note ?? '-' }}
@@ -220,4 +248,5 @@
     </div>
     @endif
 </div>
+@endif
 @endsection

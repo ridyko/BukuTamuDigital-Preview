@@ -13,10 +13,12 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
+        $domain = \App\Models\Setting::get('app_email_domain', 'nusateknologi.co.id');
+
         // ── Super Admin ──────────────────────────────────────────
         User::create([
             'name'      => 'Super Admin',
-            'email'     => 'admin@smkn2jakarta.sch.id',
+            'email'     => 'admin@' . $domain,
             'password'  => Hash::make('admin123'),
             'role'      => 'superadmin',
             'position'  => 'Administrator Sistem',
@@ -26,25 +28,25 @@ class UserSeeder extends Seeder
 
         // ── Resepsionis ──────────────────────────────────────────
         User::create([
-            'name'      => 'Siti Resepsionis',
-            'email'     => 'resepsionis@smkn2jakarta.sch.id',
+            'name'      => 'Sari Resepsionis',
+            'email'     => 'resepsionis@' . $domain,
             'password'  => Hash::make('resep123'),
             'role'      => 'receptionist',
-            'position'  => 'Resepsionis / Satpam',
+            'position'  => 'Resepsionis / Front Desk',
             'phone'     => '081234567891',
             'is_active' => true,
         ]);
 
-        // ── Staf / Guru ──────────────────────────────────────────
+        // ── Staf / Karyawan ──────────────────────────────────────
         $staffList = [
-            ['name' => 'Budi Santoso, S.Pd',   'email' => 'budi@smkn2jakarta.sch.id',    'position' => 'Guru Teknik Informatika'],
-            ['name' => 'Dewi Rahayu, M.Pd',    'email' => 'dewi@smkn2jakarta.sch.id',    'position' => 'Guru Bahasa Indonesia'],
-            ['name' => 'Ahmad Fauzi, S.Kom',   'email' => 'ahmad@smkn2jakarta.sch.id',   'position' => 'Kepala Jurusan TKJ'],
-            ['name' => 'Sri Wahyuni, S.E',     'email' => 'sri@smkn2jakarta.sch.id',     'position' => 'Guru Akuntansi'],
-            ['name' => 'Hendra Gunawan, S.T',  'email' => 'hendra@smkn2jakarta.sch.id',  'position' => 'Guru Teknik Mesin'],
-            ['name' => 'Rina Kusumawati, S.Pd','email' => 'rina@smkn2jakarta.sch.id',    'position' => 'Wali Kelas XII TKJ 1'],
-            ['name' => 'Kepala Sekolah',        'email' => 'kepsek@smkn2jakarta.sch.id',  'position' => 'Kepala Sekolah'],
-            ['name' => 'Wakasek Kurikulum',     'email' => 'wakasek@smkn2jakarta.sch.id', 'position' => 'Wakil Kepala Sekolah Kurikulum'],
+            ['name' => 'Budi Prasetyo, S.T',    'email' => 'budi@' . $domain,      'position' => 'Manager IT Infrastructure'],
+            ['name' => 'Dewi Anggraini, M.M',    'email' => 'dewi@' . $domain,      'position' => 'HR & General Affairs Manager'],
+            ['name' => 'Ahmad Ridho, S.Kom',     'email' => 'ahmad@' . $domain,     'position' => 'Software Engineer Senior'],
+            ['name' => 'Sri Mulyani, S.E',       'email' => 'sri@' . $domain,       'position' => 'Finance & Accounting Manager'],
+            ['name' => 'Hendra Wijaya, M.T',     'email' => 'hendra@' . $domain,    'position' => 'Network & Security Engineer'],
+            ['name' => 'Rina Marlina, S.Psi',    'email' => 'rina@' . $domain,      'position' => 'Human Resource Specialist'],
+            ['name' => 'Direktur Utama',          'email' => 'direktur@' . $domain,  'position' => 'Direktur Utama'],
+            ['name' => 'Manajer Operasional',     'email' => 'operasional@' . $domain, 'position' => 'Manajer Operasional'],
         ];
 
         foreach ($staffList as $staff) {

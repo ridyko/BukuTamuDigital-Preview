@@ -116,12 +116,29 @@ class ReportController extends Controller
         $pdf = Pdf::loadView('reports.pdf', $data)
             ->setPaper('a4', 'landscape')
             ->setOptions([
-                'tempDir' => storage_path('app/public'),
-                'logOutputFile' => storage_path('logs/dompdf.log.html'),
-                'isRemoteEnabled' => true,
+                'tempDir'              => sys_get_temp_dir(),
                 'isHtml5ParserEnabled' => true,
-                'defaultFont' => 'sans-serif'
+                'isRemoteEnabled'      => false,
+                'defaultFont'          => 'sans-serif',
+                'chroot'               => public_path(),
             ]);
-        return $pdf->download('Laporan_Kunjungan_' . now()->format('Ymd_His') . '.pdf');
+
+        // Bersihkan semua output buffer (termasuk PHP warnings/notices)
+        // agar tidak ada byte liar yang merusak header PDF
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        $filename = 'Laporan_Kunjungan_' . now()->format('Ymd_His') . '.pdf';
+        $content  = $pdf->output();
+
+        return response($content, 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Length'      => strlen($content),
+            'Cache-Control'       => 'no-cache, no-store, must-revalidate',
+            'Pragma'              => 'no-cache',
+            'Expires'             => '0',
+        ]);
     }
 }

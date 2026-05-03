@@ -17,17 +17,19 @@ class GeneralSettingController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'app_name'     => 'required|string|max:100',
-            'app_org'      => 'required|string|max:100',
-            'app_address'  => 'nullable|string',
-            'app_footer'   => 'nullable|string',
-            'app_logo'     => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
-            'app_favicon'  => 'nullable|image|mimes:png,ico,jpg|max:1024',
+            'app_name'         => 'required|string|max:100',
+            'app_org'          => 'required|string|max:100',
+            'app_email_domain' => 'nullable|string|max:100',
+            'app_address'      => 'nullable|string',
+            'app_footer'       => 'nullable|string',
+            'app_logo'         => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'app_favicon'      => 'nullable|image|mimes:png,ico,jpg|max:1024',
         ]);
 
         // Update Text Settings
         Setting::set('app_name', $request->app_name);
         Setting::set('app_org', $request->app_org);
+        Setting::set('app_email_domain', $request->app_email_domain);
         Setting::set('app_address', $request->app_address);
         Setting::set('app_footer', $request->app_footer);
 
